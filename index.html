@@ -294,8 +294,16 @@
         <option value="7">7</option>
         <option value="8">8</option>
         <option value="9">9</option>
-        <option value="10">10</option>
+      <option value="10">10</option>
       </select>
+      <label id="label-prezzo-ombrellone" style="display:none;">Prezzo ombrellone (€):</label>
+      <input type="number" id="prezzo-ombrellone" value="5" min="0" step="0.01" style="display:none;">
+
+      <label id="label-prezzo-lettino" style="display:none;">Prezzo lettino (€):</label>
+      <input type="number" id="prezzo-lettino" value="5" min="0" step="0.01" style="display:none;">
+
+      <label id="label-prezzo-vela" style="display:none;">Prezzo vela (€):</label>
+      <input type="number" id="prezzo-vela" value="5" min="0" step="0.01" style="display:none;">
       <div class="btn-group">
         <button id="btn-salva">Salva</button>
         <button id="popup-close">Chiudi</button>
@@ -308,6 +316,19 @@
       <h2>Prenota Lettini</h2>
       <label>Nome cliente:</label>
       <input type="text" id="lettini-nome">
+      <label for="lettini-data-inizio">Dal:</label>
+      <input type="date" id="lettini-data-inizio">
+
+      <label for="lettini-data-fine">Al:</label>
+      <input type="date" id="lettini-data-fine">
+
+      <label>Stato:</label>
+      <select id="lettini-stato">
+        <option value="libero">Libero</option>
+        <option value="occupato">Occupato</option>
+        <option value="pagato">Pagato</option>
+      </select>
+
       <label>Lettini:</label>
       <select id="lettini-quantita">
         <option value="0">0</option>
@@ -322,6 +343,8 @@
         <option value="9">9</option>
         <option value="10">10</option>
       </select>
+      <label>Prezzo lettino (€):</label>
+      <input type="number" id="lettini-prezzo" value="5" min="0" step="0.01">
       <div class="btn-group">
         <button id="btn-salva-lettini">Salva</button>
         <button id="lettini-popup-close">Chiudi</button>

@@ -51,11 +51,14 @@ const hotspotContainer = document.getElementById("hotspots");
     prenotatiElementi = 0;
 
     // reset default state before applying data for the new date
-    elementi.forEach(el => {
-      el.stato = "libero";
-      el.nome = "";
-      el.lettini = 0;
-    });
+      elementi.forEach(el => {
+        el.stato = "libero";
+        el.nome = "";
+        el.lettini = 0;
+        el.prezzoOmbrellone = 5;
+        el.prezzoLettino = 5;
+        el.prezzoVela = 5;
+      });
 
     fetch(`dati/${data}.json`, { cache: "no-store" })
     .then(res => {
@@ -69,6 +72,9 @@ const hotspotContainer = document.getElementById("hotspots");
           el.stato = d.stato;
           el.nome = d.nome;
           el.lettini = d.lettini || 0;
+          el.prezzoOmbrellone = d.prezzoOmbrellone || 5;
+          el.prezzoLettino = d.prezzoLettino || 5;
+          el.prezzoVela = d.prezzoVela || 5;
         }
       });
     })
@@ -129,12 +135,27 @@ const hotspotContainer = document.getElementById("hotspots");
         div.dataset.stato = el.stato;
         div.dataset.nome = el.nome || "";
         div.dataset.lettini = el.lettini || 0;
+        div.dataset.prezzoOmbrellone = el.prezzoOmbrellone || 5;
+        div.dataset.prezzoLettino = el.prezzoLettino || 5;
+        div.dataset.prezzoVela = el.prezzoVela || 5;
 
         div.onclick = function () {
           currentEl = this;
           const dataSelezionata = document.getElementById("datePicker").value;
           document.getElementById("data-inizio").value = dataSelezionata;
           document.getElementById("data-fine").value = dataSelezionata;
+
+          const tipo = this.dataset.tipo;
+          document.getElementById("label-prezzo-ombrellone").style.display = tipo === "ombrellone" ? "block" : "none";
+          document.getElementById("prezzo-ombrellone").style.display = tipo === "ombrellone" ? "block" : "none";
+          document.getElementById("label-prezzo-lettino").style.display = tipo === "ombrellone" ? "block" : "none";
+          document.getElementById("prezzo-lettino").style.display = tipo === "ombrellone" ? "block" : "none";
+          document.getElementById("label-prezzo-vela").style.display = tipo === "vela" ? "block" : "none";
+          document.getElementById("prezzo-vela").style.display = tipo === "vela" ? "block" : "none";
+
+          document.getElementById("prezzo-ombrellone").value = this.dataset.prezzoOmbrellone || 5;
+          document.getElementById("prezzo-lettino").value = this.dataset.prezzoLettino || 5;
+          document.getElementById("prezzo-vela").value = this.dataset.prezzoVela || 5;
 
           document.getElementById("popup").style.display = "flex";
           document.getElementById("select-stato").value = this.dataset.stato;
@@ -175,6 +196,11 @@ function updateDisponibilita() {
         editingIndex = idx;
         document.getElementById("lettini-nome").value = p.nome;
         document.getElementById("lettini-quantita").value = p.lettini;
+        document.getElementById("lettini-stato").value = p.stato || "libero";
+        document.getElementById("lettini-prezzo").value = p.prezzo || 5;
+        const dataSel = document.getElementById("datePicker").value;
+        document.getElementById("lettini-data-inizio").value = dataSel;
+        document.getElementById("lettini-data-fine").value = dataSel;
         document.getElementById("popup-lettini").style.display = "flex";
       };
       tbody.appendChild(tr);
@@ -200,6 +226,9 @@ function salvaPrenotazione(dataInizio, dataFine) {
   const nome = document.getElementById("input-nome").value;
   const stato = document.getElementById("select-stato").value;
   const lettini = parseInt(document.getElementById("select-lettini").value, 10);
+  const prezzoOmbrellone = parseFloat(document.getElementById("prezzo-ombrellone").value) || 0;
+  const prezzoLettino = parseFloat(document.getElementById("prezzo-lettino").value) || 0;
+  const prezzoVela = parseFloat(document.getElementById("prezzo-vela").value) || 0;
 
   const inizio = new Date(dataInizio);
   const fine = new Date(dataFine);
@@ -213,7 +242,10 @@ function salvaPrenotazione(dataInizio, dataFine) {
       id: currentEl.id,
       stato,
       nome,
-      lettini
+      lettini,
+      prezzoOmbrellone,
+      prezzoLettino,
+      prezzoVela
     });
   }
 
@@ -250,6 +282,11 @@ btnNuovoLettino.onclick = () => {
   editingIndex = null;
   document.getElementById("lettini-nome").value = "";
   document.getElementById("lettini-quantita").value = "1";
+  const dataSel = document.getElementById("datePicker").value;
+  document.getElementById("lettini-data-inizio").value = dataSel;
+  document.getElementById("lettini-data-fine").value = dataSel;
+  document.getElementById("lettini-stato").value = "libero";
+  document.getElementById("lettini-prezzo").value = 5;
   document.getElementById("popup-lettini").style.display = "flex";
 };
 
@@ -261,30 +298,46 @@ document.getElementById("lettini-popup-close").onclick = () => {
 document.getElementById("btn-salva-lettini").onclick = () => {
   const nome = document.getElementById("lettini-nome").value;
   const num = parseInt(document.getElementById("lettini-quantita").value, 10);
-  const data = document.getElementById("datePicker").value;
+  const stato = document.getElementById("lettini-stato").value;
+  const prezzo = parseFloat(document.getElementById("lettini-prezzo").value) || 0;
+  const dataInizio = document.getElementById("lettini-data-inizio").value;
+  const dataFine = document.getElementById("lettini-data-fine").value;
 
   if (editingIndex !== null) {
     if (num === 0) {
       prenotazioniExtra.splice(editingIndex, 1);
     } else {
-      prenotazioniExtra[editingIndex] = { nome, lettini: num };
+      prenotazioniExtra[editingIndex] = { nome, lettini: num, stato, prezzo };
     }
   } else {
     if (num > 0) {
-      prenotazioniExtra.push({ nome, lettini: num });
+      prenotazioniExtra.push({ nome, lettini: num, stato, prezzo });
     }
   }
 
   prenotazioniExtra = prenotazioniExtra.filter(p => Number(p.lettini) > 0);
   renderLettiniTable();
 
-  fetch(`/lettini/${data}.json`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(prenotazioniExtra)
-  }).finally(() => {
+  const inizio = new Date(dataInizio);
+  const fine = new Date(dataFine);
+  const aggiornamenti = {};
+  for (let d = new Date(inizio); d <= fine; d.setDate(d.getDate() + 1)) {
+    const dataStr = d.toISOString().split("T")[0];
+    if (!aggiornamenti[dataStr]) aggiornamenti[dataStr] = [];
+    aggiornamenti[dataStr].push({ nome, lettini: num, stato, prezzo });
+  }
+
+  const richieste = Object.entries(aggiornamenti).map(([data, arr]) =>
+    fetch(`/lettini/${data}.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(arr)
+    })
+  );
+
+  Promise.all(richieste).finally(() => {
     document.getElementById("popup-lettini").style.display = "none";
-    caricaLettini(data);
+    caricaLettini(document.getElementById("datePicker").value);
     editingIndex = null;
   });
 };
